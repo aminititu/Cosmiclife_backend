@@ -27,47 +27,52 @@ public class AddressController {
 
     @Autowired
     private AuthUtil authUtil;
-    
+
     @Autowired
     private AddressService addressService;
-     
+
     @PostMapping("/addresses")
-    public ResponseEntity<AddressDTO >createAddress(@Valid @RequestBody AddressDTO address){
-        User user=authUtil.loggedInUser();
-        AddressDTO  AddressCreated=addressService.createAddress(address,user);
-        return new ResponseEntity<>(AddressCreated,HttpStatus.CREATED);
+    public ResponseEntity<AddressDTO> createAddress(@Valid @RequestBody AddressDTO address) {
+        User user = authUtil.loggedInUser();
+        AddressDTO AddressCreated = addressService.createAddress(address, user);
+        return new ResponseEntity<>(AddressCreated, HttpStatus.CREATED);
     }
 
-     @GetMapping("/addresses")
-    public ResponseEntity<List<AddressDTO>>getAddresses(){
-        List<AddressDTO> address=addressService.getAddresses();
-        return new ResponseEntity<>(address,HttpStatus.OK);
+    @GetMapping("/admin/addresses")
+    public ResponseEntity<List<AddressDTO>> getAddresses() {
+        List<AddressDTO> address = addressService.getAddresses();
+        return new ResponseEntity<>(address, HttpStatus.OK);
     }
 
-     @GetMapping("/addresses/{addressId}")
-    public ResponseEntity<AddressDTO>getAddressById(@PathVariable Long addressId){
-    AddressDTO address=addressService.getAddressById(addressId);
-        return new ResponseEntity<>(address,HttpStatus.OK);
+    @GetMapping("/admin/addresses/{addressId}")
+    public ResponseEntity<AddressDTO> getAddressById(@PathVariable Long addressId) {
+        AddressDTO address = addressService.getAddressById(addressId);
+        return new ResponseEntity<>(address, HttpStatus.OK);
     }
-     
+
     @GetMapping("/users/addresses")
-    public ResponseEntity<List<AddressDTO>>getUserAddresses(){
-        User user=authUtil.loggedInUser();
-        List<AddressDTO>  AddressCreated=addressService.getUserAddresses(user);
-        return new ResponseEntity<>(AddressCreated,HttpStatus.OK);
-    }
-    
-     @PutMapping("/addresses/{addressId}")
-    public ResponseEntity<AddressDTO>UpdateAddresses(@PathVariable Long addressId,@RequestBody AddressDTO addressDTO){
-    AddressDTO address=addressService.UpdateAddresses(addressId,addressDTO);
-        return new ResponseEntity<>(address,HttpStatus.OK);
+    public ResponseEntity<List<AddressDTO>> getUserAddresses() {
+        User user = authUtil.loggedInUser();
+        List<AddressDTO> AddressCreated = addressService.getUserAddresses(user);
+        return new ResponseEntity<>(AddressCreated, HttpStatus.OK);
     }
 
-     @DeleteMapping("/addresses/{addressId}")
-    public ResponseEntity<String>UpdateAddresses(@PathVariable Long addressId){
-    
-        return new ResponseEntity<>(addressService.deleteAddress(addressId),HttpStatus.OK);
+    @GetMapping("/users/addresses/{addressId}")
+    public ResponseEntity<AddressDTO> getMyAddress(@PathVariable Long addressId) {
+        return ResponseEntity.ok(addressService.getUserAddressById(addressId, authUtil.loggedInUser()));
     }
-    
+
+    @PutMapping("/addresses/{addressId}")
+    public ResponseEntity<AddressDTO> UpdateAddresses(@PathVariable Long addressId,
+            @RequestBody AddressDTO addressDTO) {
+        AddressDTO address = addressService.UpdateAddresses(addressId, addressDTO);
+        return new ResponseEntity<>(address, HttpStatus.OK);
+    }
+
+    @DeleteMapping("/addresses/{addressId}")
+    public ResponseEntity<String> deleteAdresses(@PathVariable Long addressId) {
+
+        return new ResponseEntity<>(addressService.deleteAddress(addressId), HttpStatus.OK);
+    }
 
 }

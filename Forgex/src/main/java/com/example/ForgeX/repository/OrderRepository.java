@@ -29,4 +29,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByAddress(Address address);
 
+    Order findByEmail(String email);
+
+    
+    @Query("SELECT CASE WHEN COUNT(o) > 0 THEN TRUE ELSE FALSE END FROM Order o WHERE o.address.addressId = :addressId")
+    boolean existsByAddressId(Long addressId);
+
+    // Order findByAddressId(Long addressId);
+
 }

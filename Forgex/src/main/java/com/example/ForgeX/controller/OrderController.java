@@ -31,7 +31,9 @@ public class OrderController {
 
     // Admin
     @GetMapping("/admin/orders")
-    public ResponseEntity<List<OrderDTO>> allOrders() {
+    public ResponseEntity<List<OrderDTO>> allOrders(
+        
+    ) {
         return ResponseEntity.ok(orderService.getAllOrders());
     }
 

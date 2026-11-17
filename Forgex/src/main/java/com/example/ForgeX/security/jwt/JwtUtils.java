@@ -49,15 +49,17 @@ public class JwtUtils {
             return bearerToken.substring(7);
         }
         return null;
-    }   
+    }
 
     public ResponseCookie generateJwtCookie(UserDetailsImpl userPrincipal) {
 
         String jwt = generateTokenFromUsername(userPrincipal.getUsername());
         ResponseCookie cookies = ResponseCookie.from(jwtCookie, jwt)
                 .path("/api")
-                .maxAge(24 * 60 * 60)
-                .httpOnly(false)
+                .maxAge(jwtExpirationMs / 1000)
+                .httpOnly(true)
+                .sameSite("None")
+                .secure(true)
                 .build();
         return cookies;
     }
@@ -65,6 +67,10 @@ public class JwtUtils {
     public ResponseCookie getCleanJwtCookie() {
         ResponseCookie cookies = ResponseCookie.from(jwtCookie, null)
                 .path("/api")
+                .maxAge(0) 
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("None")
                 .build();
         return cookies;
     }

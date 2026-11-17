@@ -41,7 +41,7 @@ public class CartController {
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.CREATED);
     }
 
-    @GetMapping("/carts")
+    @GetMapping("/admin/carts")
     public ResponseEntity<List<CartDTO>> getCarts() {
         List<CartDTO> carts = cartService.getAllCarts();
         return new ResponseEntity<List<CartDTO>>(carts, HttpStatus.OK);

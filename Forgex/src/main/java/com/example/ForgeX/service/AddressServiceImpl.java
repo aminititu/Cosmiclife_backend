@@ -5,16 +5,18 @@ import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.ForgeX.dto.AddressDTO;
 import com.example.ForgeX.exceptions.ResourceNotFoundException;
 import com.example.ForgeX.model.Address;
+import com.example.ForgeX.model.Order;
 import com.example.ForgeX.model.User;
 import com.example.ForgeX.repository.AddressRepository;
+import com.example.ForgeX.repository.OrderRepository;
 import com.example.ForgeX.repository.UserRepository;
-
-
 
 @Service
 public class AddressServiceImpl implements AddressService {
@@ -27,6 +29,9 @@ public class AddressServiceImpl implements AddressService {
 
     @Autowired
     private ModelMapper modelMapper;
+
+    @Autowired
+    private OrderRepository orderRepository;
 
     @Override
     public AddressDTO createAddress(AddressDTO addressDTO, User user) {
@@ -71,15 +76,17 @@ public class AddressServiceImpl implements AddressService {
 
     @Override
     public AddressDTO UpdateAddresses(Long addressId, AddressDTO addressDTO) {
-        Address addressFromDatabase = addressRepository.findById(addressId)
+        Address addressFromDB = addressRepository.findById(addressId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address", "AddressId", addressId));
-        addressFromDatabase.setBuildingName(addressDTO.getBuildingName());
-        addressFromDatabase.setCity(addressDTO.getCity());
-        addressFromDatabase.setCountry(addressDTO.getCountry());
-        addressFromDatabase.setPincode(addressDTO.getPincode());
-        addressFromDatabase.setStreet(addressDTO.getStreet());
-        Address updatedAddress = addressRepository.save(addressFromDatabase);
-        User user = addressFromDatabase.getUser();
+        addressFromDB.setBuildingName(addressDTO.getBuildingName());
+        addressFromDB.setCity(addressDTO.getCity());
+        addressFromDB.setCountry(addressDTO.getCountry());
+        addressFromDB.setPincode(addressDTO.getPincode());
+        addressFromDB.setStreet(addressDTO.getStreet());
+        addressFromDB.setState(addressDTO.getState());
+        addressFromDB.setPhoneNumber(addressDTO.getPhoneNumber());
+        Address updatedAddress = addressRepository.save(addressFromDB);
+        User user = addressFromDB.getUser();
         user.getAddresses().removeIf(address -> address.getAddressId().equals(addressId));
         user.getAddresses().add(updatedAddress);
         userRepository.save(user);
@@ -89,16 +96,35 @@ public class AddressServiceImpl implements AddressService {
 
     @Override
     public String deleteAddress(Long addressId) {
-        Address addressFromDatabase = addressRepository.findById(addressId)
+        Address addressFromDb = addressRepository.findById(addressId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address", "AddressId", addressId));
 
-        User user = addressFromDatabase.getUser();
-        user.getAddresses().removeIf(address -> address.getAddressId().equals(addressId));
-        userRepository.save(user);
+        User user = addressFromDb.getUser();
+        boolean addressUsedInOrder = orderRepository.existsByAddressId(addressId);
 
-        addressRepository.delete(addressFromDatabase);
+        if (addressUsedInOrder) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This address is associated with an existing order and cannot be deleted.");
+        }
+        if (user != null && user.getAddresses() != null) {
+            user.getAddresses().removeIf(adress -> adress.getAddressId().equals(addressId));
+        }
+        addressRepository.delete(addressFromDb);
 
-        return "Address deleted Successfully with addressId: "+addressId;
+        return "Address deleted Successfully with addressId: " + addressId;
+
+    }
+
+    @Override
+    public AddressDTO getUserAddressById(Long addressId, User loggedInUser) {
+        User user = userRepository.findByEmail(loggedInUser.getEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("User", "email", loggedInUser.getEmail()));
+
+        Address adressFromDb = addressRepository.findByAddressIdAndUser(addressId, user)
+                .orElseThrow(() -> new ResourceNotFoundException("Address", "AdressId", addressId));
+
+        return modelMapper.map(adressFromDb, AddressDTO.class);
 
     }
 
