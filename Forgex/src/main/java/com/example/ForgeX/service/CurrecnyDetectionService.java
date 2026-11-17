@@ -1,7 +1,10 @@
 package com.example.ForgeX.service;
 
+import org.springframework.stereotype.Service;
+
 import jakarta.servlet.http.HttpServletRequest;
 
+@Service
 public class CurrecnyDetectionService {
 
     public String detectCurrency(HttpServletRequest request) {
