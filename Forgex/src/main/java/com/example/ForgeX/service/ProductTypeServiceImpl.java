@@ -26,7 +26,7 @@ public class ProductTypeServiceImpl implements ProductTypeService {
 
     @Autowired
     private ModelMapper modelMapper;
-
+ 
     @Autowired
     private CategoryRepository categoryRepository;
 
