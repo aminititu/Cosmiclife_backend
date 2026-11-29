@@ -23,4 +23,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> findByUserNameContainingIgnoreCase(String username, PageRequest pageRequest);
 
     User findByUserNameContainingIgnoreCase(String username);
+
+    boolean existsByUserNameIgnoreCase(String username);
 }

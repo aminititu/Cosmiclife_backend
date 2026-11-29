@@ -1,6 +1,8 @@
 package com.example.ForgeX.controller;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -31,7 +33,6 @@ import com.example.ForgeX.security.response.UserInfoResponse;
 import com.example.ForgeX.security.services.UserDetailsImpl;
 
 import jakarta.validation.Valid;
-
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -48,7 +49,7 @@ public class AuthController {
         try {
             authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            loginRequest.getEmail().trim().toLowerCase(),
+                            loginRequest.getEmail().trim().toLowerCase(Locale.ROOT),  
                             loginRequest.getPassword()));
         } catch (AuthenticationException e) {
             return new ResponseEntity<>(
@@ -56,18 +57,16 @@ public class AuthController {
                     HttpStatus.UNAUTHORIZED);
         }
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
 
-        String jwt = jwtUtils.generateTokenFromUsername(userDetails.getUsername()); // email
+        String jwt = jwtUtils.generateTokenFromUsername(userDetails.getUsername()); 
         ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
 
         UserInfoResponse response = new UserInfoResponse(
                 userDetails.getId(),
                 userDetails.getDisplayName(),
                 userDetails.getEmail(),
-                roles(userDetails),
-                jwt);                                   // raw token, not cookie string
+                roles(userDetails), jwt);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
@@ -76,21 +75,21 @@ public class AuthController {
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
-        String email = signUpRequest.getEmail().trim().toLowerCase();
+        String email = signUpRequest.getEmail().trim().toLowerCase(Locale.ROOT);      
+        String username = signUpRequest.getUsername().trim();                        
 
         if (userRepository.existsByEmail(email)) {
             return ResponseEntity.badRequest().body(new MessageResponse("Email is already in use"));
         }
-        if (userRepository.existsByUserName(signUpRequest.getUsername())) {
+        if (userRepository.existsByUserNameIgnoreCase(username)) {                
             return ResponseEntity.badRequest().body(new MessageResponse("Username is already taken"));
         }
 
-        User user = new User(signUpRequest.getUsername(), email,
-                encoder.encode(signUpRequest.getPassword()));
+        User user = new User(username, email, encoder.encode(signUpRequest.getPassword()));
 
         Role userRole = roleRepository.findByRoleName(AppRole.ROLE_USER)
-                .orElseThrow(() -> new RuntimeException("ROLE_USER not found"));
-        user.setRoles(Set.of(userRole));
+                .orElseThrow(() -> new IllegalStateException("ROLE_USER not found"));
+        user.setRoles(new HashSet<>(Set.of(userRole)));                          
 
         userRepository.save(user);
         return ResponseEntity.ok(new MessageResponse("User registered successfully"));
@@ -103,7 +102,10 @@ public class AuthController {
 
     @GetMapping("/user")
     public ResponseEntity<?> getUserDetails(Authentication authentication) {
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        if (authentication == null || !(authentication.getPrincipal() instanceof UserDetailsImpl userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)                  
+                    .body(new MessageResponse("Not authenticated"));
+        }
         return ResponseEntity.ok(new UserInfoResponse(
                 userDetails.getId(),
                 userDetails.getDisplayName(),

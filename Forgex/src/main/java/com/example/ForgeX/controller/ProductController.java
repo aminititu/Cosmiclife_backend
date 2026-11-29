@@ -29,7 +29,7 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
-    @PostMapping("/admin/{categoryId}/products")
+    @PostMapping("/seller/{categoryId}/products")
     public ResponseEntity<ProductDTO> addProduct(@PathVariable Long categoryId,@RequestBody ProductDTO productDTO) {
         ProductDTO product = productService.addProduct(categoryId,productDTO);
         return new ResponseEntity<>(product, HttpStatus.CREATED);
@@ -75,13 +75,13 @@ public class ProductController {
         return new ResponseEntity<>(products, HttpStatus.FOUND);
     }
 
-    @DeleteMapping("/admin/products/{productId}")
+    @DeleteMapping("/seller/products/{productId}")
     public ResponseEntity<String> deleteProduct(@PathVariable Long productId){
         String deletedProduct=productService.deleteProduct(productId);
         return  new ResponseEntity<>(deletedProduct,HttpStatus.OK);
     }
 
-    @PutMapping("/admin/products/{productId}")
+    @PutMapping("/seller/products/{productId}")
     public ResponseEntity<ProductDTO> updateProduct(@PathVariable Long productId,@RequestBody  ProductDTO productDTO){
         ProductDTO updateProduct=productService.updateProduct(productId,productDTO);
         return  new ResponseEntity<>(updateProduct,HttpStatus.OK);
@@ -89,7 +89,7 @@ public class ProductController {
    
   
     
-@PutMapping("/admin/products/{productId}/image")
+@PutMapping("/seller/products/{productId}/image")
     public ResponseEntity<ProductDTO> updateProductImage(
             @PathVariable("productId") Long productId,
             @RequestParam("image") List<MultipartFile> image) throws IOException {
@@ -97,8 +97,7 @@ public class ProductController {
         return new ResponseEntity<>(updatedProduct, HttpStatus.OK);
     }
 
-    /** Removes one image from the gallery and from Cloudinary. */
-    @DeleteMapping("/admin/products/{productId}/images/{imageId}")
+    @DeleteMapping("/seller/products/{productId}/images/{imageId}")
     public ResponseEntity<ProductDTO> deleteProductImage(
             @PathVariable("productId") Long productId,
             @PathVariable("imageId") Long imageId) {
@@ -106,8 +105,8 @@ public class ProductController {
         return new ResponseEntity<>(updatedProduct, HttpStatus.OK);
     }
 
-    /** Makes one image the product's thumbnail. */
-    @PutMapping("/admin/products/{productId}/images/{imageId}/primary")
+   
+    @PutMapping("/seller/products/{productId}/images/{imageId}/primary")
     public ResponseEntity<ProductDTO> setPrimaryProductImage(
             @PathVariable("productId") Long productId,
             @PathVariable("imageId") Long imageId) {

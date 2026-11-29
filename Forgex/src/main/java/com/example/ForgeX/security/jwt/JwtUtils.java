@@ -45,7 +45,7 @@ public class JwtUtils {
 
     public String getJwtFromHeader(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
-        if (bearerToken != null && bearerToken.startsWith("Bearer")) {
+        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {   // FIX 1: added the space
             return bearerToken.substring(7);
         }
         return null;
@@ -67,7 +67,7 @@ public class JwtUtils {
     public ResponseCookie getCleanJwtCookie() {
         ResponseCookie cookies = ResponseCookie.from(jwtCookie, null)
                 .path("/api")
-                .maxAge(0) 
+                .maxAge(0)
                 .httpOnly(true)
                 .secure(true)
                 .sameSite("None")
@@ -109,6 +109,8 @@ public class JwtUtils {
             logger.error("JWT token is unsupported: {}", e.getMessage());
         } catch (IllegalArgumentException e) {
             logger.error("JWT claims string is empty: {}", e.getMessage());
+        } catch (JwtException e) {                                          // FIX 2: catches SignatureException (forged/tampered token) and other jjwt errors
+            logger.error("JWT validation failed: {}", e.getClass().getSimpleName());
         }
         return false;
     }

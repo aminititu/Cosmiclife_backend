@@ -25,7 +25,7 @@ public class ProductTypeController {
     @Autowired
     private ProductTypeService productTypeService;
 
-    @PostMapping("/admin/categories/{categoryId}/product-Type")
+    @PostMapping("/seller/categories/{categoryId}/product-Type")
     public ResponseEntity<ProductTypeDTO> createProductType(@RequestBody ProductTypeDTO request,
             @PathVariable Long categoryId) {
         ProductTypeDTO response = productTypeService.createProductType(request, categoryId);
@@ -42,13 +42,13 @@ public class ProductTypeController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PutMapping("/admin/product-Type/{typeId}")
+    @PutMapping("/seller/product-Type/{typeId}")
     public ResponseEntity<ProductTypeDTO> updateProductType(@PathVariable(name = "typeId") Long id,@RequestBody ProductTypeDTO request){
         ProductTypeDTO response=productTypeService.updateProductType(id, request);
         return  new ResponseEntity<>(response,HttpStatus.OK);
     }
 
-    @DeleteMapping("/admin/product-Type/{typeId}")
+    @DeleteMapping("/seller/product-Type/{typeId}")
     public ResponseEntity<String> deleteProductType(@PathVariable(name = "typeId") Long id){
         String response=productTypeService.deleteProductType(id);
         return  new ResponseEntity<>(response,HttpStatus.OK);

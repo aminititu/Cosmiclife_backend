@@ -30,7 +30,7 @@ public class CategoryController {
     @Autowired
     private CategoryService categoryService;
 
-    @PostMapping("/admin/categories")
+    @PostMapping("/seller/categories")
     public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO) {
         CategoryDTO category = categoryService.createCategory(categoryDTO);
         return new ResponseEntity<>(category, HttpStatus.CREATED);
@@ -46,20 +46,20 @@ public class CategoryController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PutMapping("/admin/category/{categoryId}")
+    @PutMapping("/seller/category/{categoryId}")
     public ResponseEntity<CategoryDTO> updateCategories(@PathVariable Long categoryId,
             @Valid @RequestBody CategoryDTO categoryDTO) {
         CategoryDTO updateCategory = categoryService.updateCategories(categoryId, categoryDTO);
         return new ResponseEntity<>(updateCategory, HttpStatus.OK);
     }
 
-    @DeleteMapping("/admin/category/{categoryId}")
+    @DeleteMapping("/seller/category/{categoryId}")
     public ResponseEntity<String> deleteCategory(@PathVariable Long categoryId) {
         String deleted = categoryService.deleteCategory(categoryId);
         return new ResponseEntity<>(deleted, HttpStatus.OK);
     }
 
-    @PutMapping("/admin/categoryIcon/{categoryId}")
+    @PutMapping("/seller/categoryIcon/{categoryId}")
     public ResponseEntity<CategoryDTO> updateIconImage(@PathVariable Long categoryId,
             @RequestParam("file") MultipartFile file) throws IOException {
         CategoryDTO responDto = categoryService.updateIconImage(categoryId, file);
